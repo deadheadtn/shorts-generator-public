@@ -1,0 +1,17 @@
+node_modules/
+output/
+dist/
+scratch/
+.env
+tokens.json
+tiktok_cookies.json
+ab_test_cat_video.json
+client_secrets*.json
+client_secret*.json
+tiktok_secrets*.json
+tiktok_tokens*.json
+gemini_secrets*.json
+*.key
+*.crt
+*.log
+.DS_Store

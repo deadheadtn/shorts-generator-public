@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>3D Short-Form Studio (Anti-Gravity & Oddly Satisfying)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,800;0,900;1,600;1,700&family=Plus+Jakarta+Sans:wght@400;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-font-smoothing: antialiased;
+    }
+    body, html {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #0c0d10;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    #canvas-container {
+      position: relative;
+      width: 1080px;
+      height: 1920px;
+      overflow: hidden;
+    }
+    canvas {
+      display: block;
+      width: 1080px;
+      height: 1920px;
+    }
+  </style>
+</head>
+<body>
+  <div id="canvas-container"></div>
+  <script type="module">
+    import './src/engine.js';
+    import './src/satisfying_engine.js';
+    import './src/quiz_engine.js';
+
+    async function bootstrap() {
+      try {
+        const urlParams = new URLSearchParams(window.location.search);
+        const videoId = parseInt(urlParams.get('id') || '101', 10);
+        const manifestParam = urlParams.get('manifest');
+        const defaultManifest = (videoId >= 100) ? '/satisfying_manifest.json' : '/videos_manifest.json';
+        const manifestFile = manifestParam ? (manifestParam.startsWith('/') ? manifestParam : `/${manifestParam}`) : defaultManifest;
+        
+        const engineParam = urlParams.get('engine');
+        const engineType = engineParam || (videoId >= 100 || manifestFile.includes('satisfying') ? 'satisfying' : 'standard');
+
+        const manifestResponse = await fetch(manifestFile);
+        const manifest = await manifestResponse.json();
+        const config = manifest.find(v => v.id === videoId) || manifest[0];
+        const targetParam = urlParams.get('target');
+        if (targetParam) {
+          config.target = targetParam;
+          if (targetParam === 'tiktok-monetized') config.tiktokMonetized = true;
+        }
+
+        console.log(`[Bootstrap] Starting video ${config.id}: ${config.title} (Engine: ${engineType}, Target: ${config.target || 'shorts'}, Manifest: ${manifestFile})`);
+        
+        if (config.archetype === 'intuition_test' || config.archetype === 'flag_quiz' || config.archetype === 'spot_the_fake_flag' || config.archetype === 'which_came_first' || config.archetype === 'genius_math' || config.archetype === 'trivia_gauntlet' || !!config.quiz) {
+          await window.initQuizEngine(config);
+        } else if (engineType === 'satisfying' && window.initSatisfyingEngine) {
+          await window.initSatisfyingEngine(config);
+        } else if (window.initAntiGravityEngine) {
+          await window.initAntiGravityEngine(config);
+        } else {
+          throw new Error('No compatible engine initialization function found.');
+        }
+      } catch (err) {
+        console.error('[Bootstrap Error]', err);
+        window.__INIT_ERROR__ = err.message;
+      }
+    }
+
+    bootstrap();
+  </script>
+</body>
+</html>

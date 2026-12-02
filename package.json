@@ -1,0 +1,48 @@
+{
+  "name": "anti-gravity-video-factory",
+  "version": "1.0.0",
+  "description": "Automated 3D Anti-Gravity Short-Form Video Factory (Three.js + Rapier3D + Playwright + FFmpeg)",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "render": "node render_batch.js --duration=52",
+    "render:50s": "node render_batch.js --duration=52",
+    "render:test": "node render_batch.js --id=1 --duration=52",
+    "render:production": "node render_batch.js --mode=production",
+    "upload": "node upload_youtube.js",
+    "upload:test": "node upload_youtube.js --id=1 --privacy=unlisted",
+    "autopilot": "node autopilot.js --count=3 --duration=52",
+    "stats": "node analytics.js",
+    "stats:tiktok": "node tiktok_analytics.js",
+    "auth:analytics": "node auth_analytics.js",
+    "evolve": "node evolution_engine.js",
+    "cycle": "node run_cycle.js",
+    "tiktok:auth": "node upload_tiktok.js",
+    "tiktok:upload": "node upload_tiktok.js",
+    "render:cat": "node render_cat_floor.js --duration=60",
+    "render:cat:quick": "node render_cat_floor.js --quick",
+    "render:cat:4k": "node render_cat_floor.js --resolution=4k --duration=60",
+    "render:cat:2h": "node render_cat_floor.js --concat-hours=2",
+    "sounds:download": "node scripts/download_meme_sounds.js",
+    "render:quiz": "node render_quiz.js --id=1",
+    "render:quiz:batch": "node render_quiz.js --count=5",
+    "render:quiz:all": "node render_quiz.js --all",
+    "test:quiz": "node test_quiz.js",
+    "publish:dual": "node scripts/publish_dual.js",
+    "ab:cat": "node scripts/ab_test_titles.js --status",
+    "ab:cat:switch": "node scripts/ab_test_titles.js --switch",
+    "ab:cat:auto": "node scripts/ab_test_titles.js --auto",
+    "thumb:cat": "node scripts/generate_cat_thumbnails.js"
+  },
+  "dependencies": {
+    "@dimforge/rapier3d-compat": "^0.14.0",
+    "googleapis": "^190.0.0",
+    "three": "^0.170.0"
+  },
+  "devDependencies": {
+    "playwright": "^1.49.0",
+    "vite": "^6.0.0"
+  }
+}
