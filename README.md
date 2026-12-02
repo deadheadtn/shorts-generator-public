@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/banner.jpg" alt="Anti-Gravity Video Factory" width="100%" />
+</p>
+
 # Anti-Gravity Video Factory
 
 [![CI](https://github.com/deadheadtn/shorts-generator-public/actions/workflows/ci.yml/badge.svg)](https://github.com/deadheadtn/shorts-generator-public/actions/workflows/ci.yml)
