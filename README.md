@@ -1,8 +1,13 @@
-# 🚀 Anti-Gravity Video Factory
+# Anti-Gravity Video Factory
 
-> Autonomous, procedural 3D short-form and long-form video engine powered by **Three.js**, **Rapier3D physics**, **Playwright headless capture**, **procedural Web Audio/WAV synthesis**, and **FFmpeg stream muxing**.
+[![CI](https://github.com/deadheadtn/shorts-generator-public/actions/workflows/ci.yml/badge.svg)](https://github.com/deadheadtn/shorts-generator-public/actions/workflows/ci.yml)
+![Node.js 20+](https://img.shields.io/badge/node-20%2B-339933.svg)
+![Three.js + Rapier3D](https://img.shields.io/badge/3D-Three.js%20%2B%20Rapier3D-black.svg)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
-Includes a Darwinian autonomous feedback loop that pulls live YouTube analytics, diagnoses algorithmic view bottlenecks (**1K, 10K, and 30K View Jails**), and mutates future video generations to maximize retention and completion rates.
+> Autonomous, procedural 3D short-form and long-form video engine powered by **Three.js**, **Rapier3D physics**, **Playwright headless capture**, **procedural Web Audio / 48 kHz WAV synthesis**, and **FFmpeg stream muxing**.
+
+Includes a Darwinian autonomous feedback loop that pulls YouTube analytics, diagnoses algorithmic view bottlenecks (**1K, 10K, and 30K View Jails**), and mutates future video generations to maximize retention and completion rates.
 
 ---
 
@@ -23,44 +28,16 @@ Includes a Darwinian autonomous feedback loop that pulls live YouTube analytics,
 
 ## 🏗 Architectural Overview
 
-```
-                                      ┌─────────────────────────────────────┐
-                                      │        Configuration Manifest       │
-                                      │  videos_manifest.json / satisfying  │
-                                      └──────────────────┬──────────────────┘
-                                                         │
-                                                         ▼
-                                      ┌─────────────────────────────────────┐
-                                      │          Procedural Engine          │
-                                      │   Three.js + Rapier3D Simulation    │
-                                      └──────────────────┬──────────────────┘
-                                                         │
-                                    ┌────────────────────┴────────────────────┐
-                                    ▼                                         ▼
-                     ┌─────────────────────────────┐           ┌─────────────────────────────┐
-                     │     Playwright Headless     │           │   Telemetry-Driven Audio    │
-                     │  Deterministic 60 FPS Step  │           │   48kHz Stereo WAV Synth    │
-                     └──────────────┬──────────────┘           └──────────────┬──────────────┘
-                                    │ (MJPEG raw pipe)                        │ (WAV PCM)
-                                    └────────────────────┬────────────────────┘
-                                                         │
-                                                         ▼
-                                      ┌─────────────────────────────────────┐
-                                      │           FFmpeg Pipeline           │
-                                      │  CRF 17-18 x264 Muxer + Stream Copy │
-                                      └──────────────────┬──────────────────┘
-                                                         │
-                                                         ▼
-                                      ┌─────────────────────────────────────┐
-                                      │     Automated YouTube / TikTok      │
-                                      │    Upload + Telemetry Analytics     │
-                                      └──────────────────┬──────────────────┘
-                                                         │
-                                                         ▼
-                                      ┌─────────────────────────────────────┐
-                                      │     Darwinian Evolution Engine      │
-                                      │ View Jail Diagnostics & Auto-Mutate │
-                                      └─────────────────────────────────────┘
+```mermaid
+flowchart TD
+    Manifest["Configuration Manifests (videos_manifest.json · satisfying_manifest.json · quiz_manifest.json)"] --> Engine["Procedural 3D Engine (Three.js + Rapier3D)"]
+    Engine --> Capture["Playwright Headless 60 FPS Frame Capture"]
+    Engine --> Audio["Telemetry-Driven 48 kHz Stereo WAV Synth"]
+    Capture -->|MJPEG pipe| FFmpeg["FFmpeg Muxer (CRF 17-18 x264 + Stream Copy)"]
+    Audio -->|PCM WAV| FFmpeg
+    FFmpeg --> Publish["Automated YouTube Data API v3 / TikTok Upload"]
+    Publish --> Analytics["Analytics & View Jail Diagnostics"]
+    Analytics -->|Darwinian mutation| Manifest
 ```
 
 ---
@@ -143,11 +120,14 @@ cp client_secrets.example.json client_secrets.json
 cp tiktok_cookies.example.json tiktok_cookies.json
 ```
 
-### Rendering Commands
+### Rendering & Testing Commands
 
 ```bash
-# Render a standard vertical Short (30 seconds)
-npm run render:30s
+# Run quiz bank & timeline integrity checks (50 episodes)
+npm run test:quiz
+
+# Render a test vertical Short (Episode 1)
+npm run render:test
 
 # Render a specific episode by ID
 node render_batch.js --id=1 --duration=30
@@ -155,17 +135,17 @@ node render_batch.js --id=1 --duration=30
 # Render Cat TV 60s Showcase (1080p, 60 FPS)
 npm run render:cat
 
-# Quick test render of Cat TV (10 seconds)
+# Quick test render of Cat TV
 npm run render:cat:quick
 
 # Full 4K Cat TV Showcase (3840x2160 @ 60 FPS)
 npm run render:cat:4k
 
 # Assemble 2-Hour Long-Form Cat TV Video via lossless stream copy
-node render_cat_floor.js --existing=output/cat_tv_whitewashed_floor_1080p_all_60s.mp4 --concat-hours=2
+npm run render:cat:2h
 
-# Render isolated Cat TV actor
-node render_cat_floor.js --actor=string --duration=15
+# Render interactive quiz Short
+npm run render:quiz
 ```
 
 ### Analytics & Evolution Commands
@@ -190,16 +170,13 @@ npm run cycle
 
 The autonomous pipeline ([`run_cycle.js`](run_cycle.js) & [`autopilot.js`](autopilot.js)) operates in continuous closed loops:
 
-```
-┌─────────────────┐       ┌─────────────────┐       ┌─────────────────┐
-│  YouTube Data & │  ───► │ View Jail Audit │  ───► │ Breed Evolved   │
-│ Analytics API   │       │ & Diagnostics   │       │ Episode Config  │
-└─────────────────┘       └─────────────────┘       └────────┬────────┘
-                                                             │
-┌─────────────────┐       ┌─────────────────┐                │
-│ Auto-Upload to  │  ◄─── │ Playwright 60fps│  ◄─────────────┘
-│ YouTube/TikTok  │       │ Batch Renderer  │
-└─────────────────┘       └─────────────────┘
+```mermaid
+flowchart LR
+    YT["YouTube / TikTok Analytics"] --> Audit["View Jail Audit & Diagnostics"]
+    Audit --> Breed["Breed Evolved Episode Config"]
+    Breed --> Render["Playwright 60 FPS Batch Renderer"]
+    Render --> Upload["Auto-Upload & Schedule"]
+    Upload --> YT
 ```
 
 1. **Telemetry Ingestion**: Gathers views, likes, comments, watch time, and average percentage viewed per video.
@@ -212,8 +189,8 @@ The autonomous pipeline ([`run_cycle.js`](run_cycle.js) & [`autopilot.js`](autop
 
 ## 📁 Project Structure
 
-```
-shorts/
+```text
+shorts-generator-public/
 ├── src/
 │   ├── engine.js               # Anti-Gravity 3D Physics Engine (Three.js + Rapier3D)
 │   ├── satisfying_engine.js    # Oddly Satisfying ASMR Engine (Pastel Studio)
@@ -224,9 +201,11 @@ shorts/
 │   ├── hud.js                  # Minimalist 2D Leaderboard & Victory Banner HUD
 │   ├── particles.js            # Particle Burst & Collision Spark Systems
 │   └── billboard.js            # Dynamic In-Scene 3D Billboard & Sponsor Rig
+├── scripts/                    # Sound downloaders, A/B title testers & dual publishers
 ├── audio_synth.js              # ASMR Pentatonic & Dorian Soundtrack Synthesizer
 ├── render_batch.js             # Vertical Shorts Headless 60 FPS Batch Renderer
 ├── render_cat_floor.js         # Cat TV 4K/1080p Renderer with --concat-hours Stream Copy
+├── render_quiz.js              # Procedural Quiz Short Renderer
 ├── cat_floor.html              # Responsive 16:9 Interactive Player for Cat TV
 ├── analytics.js                # Live YouTube Telemetry & View Jail Audit Dashboard
 ├── evolution_engine.js         # Darwinian Autonomous Feedback & Mutation Loop
@@ -234,8 +213,12 @@ shorts/
 ├── run_cycle.js                # One-Click Autonomous Evolution Cycle
 ├── upload_youtube.js           # YouTube Data API v3 Upload Handler
 ├── upload_tiktok.js            # TikTok Upload & Session Handler
+├── test_quiz.js                # 50-episode quiz & timeline verification suite
 ├── videos_manifest.json        # Main Anti-Gravity Video Manifest
 ├── satisfying_manifest.json    # Oddly Satisfying ASMR Video Manifest
+├── quiz_manifest.json          # Interactive Quiz Manifest
+├── .env.example                # Environment template
+├── .github/workflows/ci.yml    # Automated JS syntax & quiz verification workflow
 └── package.json                # Scripts & Dependencies
 ```
 
